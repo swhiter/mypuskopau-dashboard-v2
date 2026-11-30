@@ -1,4 +1,4 @@
-import type { VendorOrder } from '@/types/Data'
+import type { VendorOrder, VendorReceiptScan } from '@/types/Data'
 import type { GeneralResponse, PaginatedResponse } from '@/types/Main'
 import type { AxiosRequestConfig } from 'axios'
 import httpClient from '../httpClient'
@@ -39,6 +39,17 @@ class VendorOrderService {
     data: FormData
   ): Promise<GeneralResponse<SavedVendorOrder>> {
     return await httpClient.put<GeneralResponse<SavedVendorOrder>>('/vendor-order/' + id, await resizeImagesInForm(data, RECEIPT_MAX_DIMENSION), multipart)
+  }
+
+  // Baca foto struk untuk isi otomatis (foto tidak disimpan server)
+  async scanReceipt(file: File): Promise<GeneralResponse<VendorReceiptScan>> {
+    const data = new FormData()
+    data.append('photo', file)
+    return await httpClient.post<GeneralResponse<VendorReceiptScan>>(
+      '/vendor-order/scan',
+      await resizeImagesInForm(data, RECEIPT_MAX_DIMENSION),
+      { ...multipart, timeout: 30000 }
+    )
   }
 
   async deleteVendorOrder(id: number): Promise<GeneralResponse<{ id: number }>> {

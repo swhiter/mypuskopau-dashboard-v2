@@ -248,6 +248,22 @@ export interface VendorOrderForm {
   price: number
 }
 
+// Hasil baca foto struk NOTA DRIVER (POST /vendor-order/scan)
+export interface VendorReceiptScan {
+  recognized: boolean
+  reason?: 'OCR_UNAVAILABLE' | 'NOT_NOTA_DRIVER' | 'MULTIPLE_RECEIPTS'
+  fields: {
+    vendorReference?: string
+    tripDate?: string
+    customerName?: string
+    destinationAddress?: string
+    distance?: number
+    price?: number
+    pickupAddress?: string
+  }
+  duplicate: { id: number; transactionNumber: string } | null
+}
+
 // Kas bendahara
 export type CashAccount = 'MIDTRANS' | 'CASH' | 'VENDOR' | 'KAS_BESAR' | 'KAS_KECIL' | 'KAS_INVESTOR' | 'KAS_PUSKOPAU'
 export type CashKind =
