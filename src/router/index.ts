@@ -237,6 +237,13 @@ const router = createRouter({
           meta: {
             requiresAuth: true
           }
+        }, {
+          path: '/reports/driver-incentive',
+          name: 'DriverIncentiveReport',
+          component: () => import('@/views/reports/DriverIncentiveView.vue'),
+          meta: {
+            requiresAuth: true
+          }
         }
 
       ]

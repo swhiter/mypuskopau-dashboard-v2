@@ -71,7 +71,8 @@ const menus: MenuEntry[] = [
       { title: 'Penggajian Driver', href: '/payroll', icon: 'payments', isMdi: true },
       { title: 'Hutang Driver', href: '/driver-debt', icon: 'request_quote', isMdi: true },
       { title: 'Laporan Pendapatan', href: '/reports/income', icon: 'bar_chart', isMdi: true },
-      { title: 'Laporan Ritase', href: '/reports/ritase', icon: 'event_note', isMdi: true }
+      { title: 'Laporan Ritase', href: '/reports/ritase', icon: 'event_note', isMdi: true },
+      { title: 'Insentif Driver', href: '/reports/driver-incentive', icon: 'emoji_events', isMdi: true }
     ]
   },
   {
