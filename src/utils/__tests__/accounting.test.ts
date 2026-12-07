@@ -36,10 +36,14 @@ const accounts = [
 
 describe('accounting utils', () => {
   it('names the two business units', () => {
-    expect(UNITS).toEqual(['INVESTOR', 'PUSKOPAU'])
+    expect(UNITS).toEqual(['INVESTOR', 'PUSKOPAU', 'OPERASIONAL'])
     expect(UNIT_LABELS.PUSKOPAU).toBe('Avanza Puskopau')
+    expect(UNIT_LABELS.OPERASIONAL).toBe('Operasional')
     expect(defaultUnitFor('KAS_PUSKOPAU')).toBe('PUSKOPAU')
-    expect(defaultUnitFor('KAS_BESAR')).toBe('INVESTOR')
+    expect(defaultUnitFor('KAS_INVESTOR')).toBe('INVESTOR')
+    for (const account of ['KAS_BESAR', 'CASH', 'MIDTRANS', 'VENDOR', 'KAS_KECIL']) {
+      expect(defaultUnitFor(account)).toBe('OPERASIONAL')
+    }
   })
 
   it('needs an account for income and non kas-kecil expenses only', () => {

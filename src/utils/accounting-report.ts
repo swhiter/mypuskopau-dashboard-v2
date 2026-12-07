@@ -34,7 +34,13 @@ export const monthOptions = (today: string): string[] => {
 }
 
 export const unitTitle = (unit: BusinessUnit | null | ''): string =>
-  unit === 'PUSKOPAU' ? 'Avanza Puskopau' : unit === 'INVESTOR' ? 'Avanza Investor' : 'Gabungan Puskopau & Investor'
+  unit === 'PUSKOPAU'
+    ? 'Avanza Puskopau'
+    : unit === 'INVESTOR'
+      ? 'Avanza Investor'
+      : unit === 'OPERASIONAL'
+        ? 'Operasional'
+        : 'Gabungan Semua Unit'
 
 // Rekening bank per unit (sheet seperti rekening koran).
 export const BANK_SHEETS: { code: string; title: string; unit: BusinessUnit }[] = [

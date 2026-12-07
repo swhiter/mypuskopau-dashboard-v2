@@ -84,7 +84,7 @@ const GL_START = REPORT_START
 
 const today = todayWib()
 const monthStart = `${today.slice(0, 7)}-01`
-const filters = ref({ from: monthStart < GL_START ? GL_START : monthStart, to: today, unit: '' as '' | 'INVESTOR' | 'PUSKOPAU' })
+const filters = ref({ from: monthStart < GL_START ? GL_START : monthStart, to: today, unit: '' as '' | 'INVESTOR' | 'PUSKOPAU' | 'OPERASIONAL' })
 const hideZero = ref(true)
 const report = ref<TrialBalance | null>(null)
 const unclassified = ref({ count: 0, amount: 0 })

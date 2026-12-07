@@ -2,7 +2,7 @@
 // Aturan sama dengan backend (accounting.rules.ts, coa.seed.ts).
 
 export type CoaType = 'ASET' | 'KEWAJIBAN' | 'EKUITAS' | 'PENDAPATAN' | 'BEBAN'
-export type BusinessUnit = 'INVESTOR' | 'PUSKOPAU'
+export type BusinessUnit = 'INVESTOR' | 'PUSKOPAU' | 'OPERASIONAL'
 
 export interface CoaAccount {
   code: string
@@ -16,10 +16,11 @@ export interface CoaAccount {
   isSystem: boolean
 }
 
-export const UNITS: BusinessUnit[] = ['INVESTOR', 'PUSKOPAU']
+export const UNITS: BusinessUnit[] = ['INVESTOR', 'PUSKOPAU', 'OPERASIONAL']
 export const UNIT_LABELS: Record<BusinessUnit, string> = {
   INVESTOR: 'Avanza Investor',
-  PUSKOPAU: 'Avanza Puskopau'
+  PUSKOPAU: 'Avanza Puskopau',
+  OPERASIONAL: 'Operasional'
 }
 export const COA_TYPES: CoaType[] = ['ASET', 'KEWAJIBAN', 'EKUITAS', 'PENDAPATAN', 'BEBAN']
 export const COA_TYPE_LABELS: Record<CoaType, string> = {
@@ -30,9 +31,9 @@ export const COA_TYPE_LABELS: Record<CoaType, string> = {
   BEBAN: 'Beban'
 }
 
-// Rek 67 milik Puskopau; akun kas lain dipakai bersama -> Investor
+// Rek 67 = Puskopau, Rek 87 = Investor, kas operasional lainnya = Operasional
 export const defaultUnitFor = (cashAccount: string | null | undefined): BusinessUnit =>
-  cashAccount === 'KAS_PUSKOPAU' ? 'PUSKOPAU' : 'INVESTOR'
+  cashAccount === 'KAS_PUSKOPAU' ? 'PUSKOPAU' : cashAccount === 'KAS_INVESTOR' ? 'INVESTOR' : 'OPERASIONAL'
 
 // Pengeluaran Kas Kecil otomatis mengurangi Dana Kas Kecil; transfer tanpa akun.
 export const needsClassification = (type: string, fromAccount: string | null | undefined): boolean =>

@@ -9,6 +9,7 @@
           <select v-model="filters.unit" class="filter" @change="load">
             <option value="PUSKOPAU">Avanza Puskopau</option>
             <option value="INVESTOR">Avanza Investor</option>
+            <option value="OPERASIONAL">Operasional</option>
             <option value="">Gabungan</option>
           </select>
           <div class="flex rounded-lg border border-buttonGray overflow-hidden text-sm">

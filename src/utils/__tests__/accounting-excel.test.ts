@@ -155,6 +155,6 @@ describe('accounting Excel report', () => {
 
   it('names the file after unit and month', () => {
     expect(reportFileName('PUSKOPAU', '2026-10')).toBe('GL Avanza Puskopau Oktober 2026.xlsx')
-    expect(reportFileName('', '2026-10')).toBe('GL Gabungan Puskopau & Investor Oktober 2026.xlsx')
+    expect(reportFileName('', '2026-10')).toBe('GL Gabungan Semua Unit Oktober 2026.xlsx')
   })
 })

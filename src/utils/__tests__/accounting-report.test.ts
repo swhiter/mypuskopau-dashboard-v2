@@ -19,7 +19,8 @@ describe('accounting report helpers', () => {
     expect(monthLabel('2026-10')).toBe('Oktober 2026')
     expect(unitTitle('PUSKOPAU')).toBe('Avanza Puskopau')
     expect(unitTitle('INVESTOR')).toBe('Avanza Investor')
-    expect(unitTitle('')).toBe('Gabungan Puskopau & Investor')
+    expect(unitTitle('OPERASIONAL')).toBe('Operasional')
+    expect(unitTitle('')).toBe('Gabungan Semua Unit')
   })
 
   it('picks the bank sheet of the unit', () => {

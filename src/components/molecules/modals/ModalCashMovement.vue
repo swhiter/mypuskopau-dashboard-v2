@@ -108,7 +108,7 @@ const dateRange = computed(() => (summary.value ? cashDateRange(summary.value.st
 // Akuntansi: akun tujuan (pengeluaran) / sumber (pemasukan) & unit usaha
 const coaAccounts = ref<CoaAccount[]>([])
 const coaCode = ref('')
-const businessUnit = ref<BusinessUnit>('INVESTOR')
+const businessUnit = ref<BusinessUnit>('OPERASIONAL')
 const showClassification = computed(() => needsClassification(props.mode, props.mode === 'INCOME' ? null : fromAccount.value))
 const coaOptions = computed(() =>
   props.mode === 'EXPENSE' || props.mode === 'INCOME' ? accountOptions(coaAccounts.value, props.mode) : []
