@@ -13,8 +13,6 @@ export const monthLabel = (month: string): string => {
   return `${MONTHS[Number(mon) - 1] ?? mon} ${year}`
 }
 
-const thousands = (n: number): string => n.toLocaleString('id-ID')
-
 /** "23.000.000", "Rp 300.000", 300000 → angka; kosong / bukan angka → null */
 export const parseRupiahInput = (value: string | number | null | undefined): number | null => {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
@@ -23,17 +21,17 @@ export const parseRupiahInput = (value: string | number | null | undefined): num
 }
 
 export interface TierFormRow {
-  minGross: string | number
+  minPoints: string | number
   bonus: string | number
 }
 
 // Baris kosong dibuang; baris setengah terisi tetap dikirim (NaN) agar server menolak dengan pesan jelas.
 export const tiersFromForm = (rows: TierFormRow[]): IncentiveTier[] =>
   rows
-    .map((r) => ({ minGross: parseRupiahInput(r.minGross), bonus: parseRupiahInput(r.bonus) }))
-    .filter((r) => r.minGross !== null || r.bonus !== null)
-    .map((r) => ({ minGross: r.minGross ?? NaN, bonus: r.bonus ?? NaN }))
-    .sort((a, b) => a.minGross - b.minGross)
+    .map((r) => ({ minPoints: parseRupiahInput(r.minPoints), bonus: parseRupiahInput(r.bonus) }))
+    .filter((r) => r.minPoints !== null || r.bonus !== null)
+    .map((r) => ({ minPoints: r.minPoints ?? NaN, bonus: r.bonus ?? NaN }))
+    .sort((a, b) => a.minPoints - b.minPoints)
 
 export const filterIncentiveRows = (rows: IncentiveRow[], search: string): IncentiveRow[] => {
   const q = search.trim().toLowerCase()
@@ -43,25 +41,24 @@ export const filterIncentiveRows = (rows: IncentiveRow[], search: string): Incen
 
 export const INCENTIVE_EXPORT_HEADER = [
   'No', 'Nama Driver', 'Kode Kendaraan', 'Transaksi', 'Pendapatan Kotor', 'Pendapatan Bersih',
-  'Point', 'Bonus Point', 'Bonus Target', 'Total Bonus'
+  'Point', 'Bonus Target'
 ]
 
-export const INCENTIVE_EXPORT_WIDTHS = [5, 28, 15, 11, 18, 18, 8, 14, 14, 14]
+export const INCENTIVE_EXPORT_WIDTHS = [5, 28, 15, 11, 18, 18, 8, 14]
 
 // Angka rupiah tetap angka (bukan teks) agar bisa dijumlah di Excel
 export const buildIncentiveSheetRows = (report: IncentiveReport): Cell[][] => {
   const { settings, rows, total } = report
   const setting: Cell[][] = [
     ['Target harian per point', settings.dailyTarget],
-    ['Bonus per point', settings.bonusPerPoint],
-    ...settings.monthlyTiers.map((t): Cell[] => [`Bonus target: pendapatan kotor ≥ ${thousands(t.minGross)}`, t.bonus])
+    ...settings.monthlyTiers.map((t): Cell[] => [`Bonus target: minimal ${t.minPoints} point`, t.bonus])
   ]
   const body = rows.map((r, i): Cell[] => [
-    i + 1, r.driverName, r.vehicleCode ?? '', r.trx, r.gross, r.net, r.points, r.bonusPoint, r.bonusTarget, r.totalBonus
+    i + 1, r.driverName, r.vehicleCode ?? '', r.trx, r.gross, r.net, r.points, r.bonusTarget
   ])
   const totalRow: Cell[] = [
     'TOTAL', `${total.drivers} driver`, '', total.trx, total.gross, total.net,
-    total.points, total.bonusPoint, total.bonusTarget, total.totalBonus
+    total.points, total.bonusTarget
   ]
   return [[`Laporan Insentif Driver ${monthLabel(report.month)}`], [], ...setting, [], INCENTIVE_EXPORT_HEADER, ...body, totalRow]
 }

@@ -1,14 +1,14 @@
 import type { GeneralResponse } from '@/types/Main'
 import httpClient from '../httpClient'
 
+// Bonus target bulanan: tingkat tertinggi yang tercapai oleh jumlah point sebulan
 export interface IncentiveTier {
-  minGross: number
+  minPoints: number
   bonus: number
 }
 
 export interface IncentiveSettings {
   dailyTarget: number
-  bonusPerPoint: number
   monthlyTiers: IncentiveTier[]
 }
 
@@ -20,9 +20,7 @@ export interface IncentiveRow {
   gross: number
   net: number
   points: number
-  bonusPoint: number
   bonusTarget: number
-  totalBonus: number
 }
 
 export interface IncentiveTotal {
@@ -31,9 +29,7 @@ export interface IncentiveTotal {
   gross: number
   net: number
   points: number
-  bonusPoint: number
   bonusTarget: number
-  totalBonus: number
 }
 
 export interface IncentiveReport {

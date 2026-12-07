@@ -17,10 +17,9 @@
 
       <div v-if="report" class="settings-summary">
         <span>Target harian: <b>{{ formatRupiah(report.settings.dailyTarget) }}</b> = 1 point</span>
-        <span>Bonus per point: <b>{{ formatRupiah(report.settings.bonusPerPoint) }}</b></span>
         <span v-if="report.settings.monthlyTiers.length === 0">Bonus target bulanan: <b>belum diatur</b></span>
-        <span v-for="tier in report.settings.monthlyTiers" :key="tier.minGross">
-          Kotor ≥ {{ formatRupiah(tier.minGross) }} → <b>{{ formatRupiah(tier.bonus) }}</b>
+        <span v-for="tier in report.settings.monthlyTiers" :key="tier.minPoints">
+          ≥ {{ tier.minPoints }} point → <b>{{ formatRupiah(tier.bonus) }}</b>
         </span>
       </div>
 
@@ -35,9 +34,7 @@
               <th class="num">Pendapatan Kotor</th>
               <th class="num">Pendapatan Bersih</th>
               <th class="num">Point</th>
-              <th class="num">Bonus Point</th>
               <th class="num">Bonus Target</th>
-              <th class="num">Total Bonus</th>
             </tr>
           </thead>
           <tbody>
@@ -49,12 +46,10 @@
               <td class="num">{{ formatRupiah(row.gross) }}</td>
               <td class="num">{{ formatRupiah(row.net) }}</td>
               <td class="num">{{ row.points }}</td>
-              <td class="num">{{ formatRupiah(row.bonusPoint) }}</td>
-              <td class="num">{{ formatRupiah(row.bonusTarget) }}</td>
-              <td class="num"><b>{{ formatRupiah(row.totalBonus) }}</b></td>
+              <td class="num"><b>{{ formatRupiah(row.bonusTarget) }}</b></td>
             </tr>
             <tr v-if="report && visibleRows.length === 0">
-              <td colspan="10" class="empty-note">Tidak ada data driver.</td>
+              <td colspan="8" class="empty-note">Tidak ada data driver.</td>
             </tr>
           </tbody>
           <tfoot v-if="report">
@@ -64,9 +59,7 @@
               <td class="num">{{ formatRupiah(report.total.gross) }}</td>
               <td class="num">{{ formatRupiah(report.total.net) }}</td>
               <td class="num">{{ report.total.points }}</td>
-              <td class="num">{{ formatRupiah(report.total.bonusPoint) }}</td>
               <td class="num">{{ formatRupiah(report.total.bonusTarget) }}</td>
-              <td class="num">{{ formatRupiah(report.total.totalBonus) }}</td>
             </tr>
           </tfoot>
         </table>
@@ -85,19 +78,15 @@
           <input v-model="form.dailyTarget" inputmode="numeric" class="input" placeholder="300.000" />
         </div>
         <div class="field">
-          <label>Bonus per point (Rp)</label>
-          <input v-model="form.bonusPerPoint" inputmode="numeric" class="input" placeholder="0" />
-        </div>
-        <div class="field">
-          <label>Bonus target bulanan (pendapatan kotor sebulan)</label>
+          <label>Bonus target bulanan (jumlah point sebulan → bonus Rp)</label>
           <div v-for="(tier, index) in form.tiers" :key="index" class="flex items-center gap-2">
             <span>≥</span>
-            <input v-model="tier.minGross" inputmode="numeric" class="input flex-1" placeholder="23.000.000" />
-            <span>→</span>
-            <input v-model="tier.bonus" inputmode="numeric" class="input flex-1" placeholder="300.000" />
+            <input v-model="tier.minPoints" inputmode="numeric" class="input w-24" placeholder="20" />
+            <span>point →</span>
+            <input v-model="tier.bonus" inputmode="numeric" class="input flex-1" placeholder="400.000" />
             <button type="button" class="link-danger" @click="form.tiers.splice(index, 1)">Hapus</button>
           </div>
-          <button v-if="form.tiers.length < 20" type="button" class="link" @click="form.tiers.push({ minGross: '', bonus: '' })">
+          <button v-if="form.tiers.length < 20" type="button" class="link" @click="form.tiers.push({ minPoints: '', bonus: '' })">
             + Tambah tingkat
           </button>
         </div>
@@ -159,9 +148,8 @@ const load = async (): Promise<void> => {
 // ==== Pengaturan ====
 const settingsOpen = ref(false)
 const saving = ref(false)
-const form = ref<{ dailyTarget: string; bonusPerPoint: string; tiers: TierFormRow[] }>({
+const form = ref<{ dailyTarget: string; tiers: TierFormRow[] }>({
   dailyTarget: '',
-  bonusPerPoint: '',
   tiers: []
 })
 
@@ -172,8 +160,7 @@ const openSettings = async (): Promise<void> => {
     const { data } = await driverIncentiveService.getSettings()
     form.value = {
       dailyTarget: thousands(data.dailyTarget),
-      bonusPerPoint: thousands(data.bonusPerPoint),
-      tiers: data.monthlyTiers.map((tier) => ({ minGross: thousands(tier.minGross), bonus: thousands(tier.bonus) }))
+      tiers: data.monthlyTiers.map((tier) => ({ minPoints: String(tier.minPoints), bonus: thousands(tier.bonus) }))
     }
     settingsOpen.value = true
   } catch (error) {
@@ -190,7 +177,6 @@ const saveSettings = async (): Promise<void> => {
   try {
     await driverIncentiveService.updateSettings({
       dailyTarget: parseRupiahInput(form.value.dailyTarget) ?? NaN,
-      bonusPerPoint: parseRupiahInput(form.value.bonusPerPoint) ?? 0,
       monthlyTiers: tiersFromForm(form.value.tiers)
     })
     toast.success({ text: t('alert.successSave') })

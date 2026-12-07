@@ -15,10 +15,8 @@ const row = (over: Partial<IncentiveRow>): IncentiveRow => ({
   trx: 80,
   gross: 24000000,
   net: 9600000,
-  points: 60,
-  bonusPoint: 300000,
-  bonusTarget: 300000,
-  totalBonus: 600000,
+  points: 26,
+  bonusTarget: 500000,
   ...over
 })
 
@@ -33,21 +31,21 @@ describe('parseRupiahInput', () => {
 })
 
 describe('tiersFromForm', () => {
-  it('membuang baris kosong, mengubah teks ke angka, mengurutkan naik', () => {
+  it('membuang baris kosong, mengubah teks ke angka, mengurutkan naik berdasarkan point', () => {
     expect(
       tiersFromForm([
-        { minGross: '25.000.000', bonus: '500.000' },
-        { minGross: '', bonus: '' },
-        { minGross: '23000000', bonus: 300000 }
+        { minPoints: '25', bonus: '500.000' },
+        { minPoints: '', bonus: '' },
+        { minPoints: 20, bonus: 400000 }
       ])
     ).toEqual([
-      { minGross: 23000000, bonus: 300000 },
-      { minGross: 25000000, bonus: 500000 }
+      { minPoints: 20, bonus: 400000 },
+      { minPoints: 25, bonus: 500000 }
     ])
   })
 
   it('baris setengah terisi tetap dikirim (server yang menolak) supaya admin tahu', () => {
-    expect(tiersFromForm([{ minGross: '23.000.000', bonus: '' }])).toEqual([{ minGross: 23000000, bonus: NaN }])
+    expect(tiersFromForm([{ minPoints: '20', bonus: '' }])).toEqual([{ minPoints: 20, bonus: NaN }])
   })
 })
 
@@ -65,22 +63,23 @@ describe('buildIncentiveSheetRows', () => {
   it('judul, pengaturan, header, baris driver (angka tetap angka), total', () => {
     const report: IncentiveReport = {
       month: '2026-11',
-      settings: { dailyTarget: 300000, bonusPerPoint: 5000, monthlyTiers: [{ minGross: 23000000, bonus: 300000 }] },
+      settings: { dailyTarget: 300000, monthlyTiers: [{ minPoints: 20, bonus: 400000 }, { minPoints: 25, bonus: 500000 }] },
       rows: [row({})],
-      total: { drivers: 1, trx: 80, gross: 24000000, net: 9600000, points: 60, bonusPoint: 300000, bonusTarget: 300000, totalBonus: 600000 }
+      total: { drivers: 1, trx: 80, gross: 24000000, net: 9600000, points: 26, bonusTarget: 500000 }
     }
     const sheet = buildIncentiveSheetRows(report)
     expect(sheet[0]).toEqual(['Laporan Insentif Driver November 2026'])
     expect(sheet).toContainEqual(['Target harian per point', 300000])
-    expect(sheet).toContainEqual(['Bonus per point', 5000])
-    expect(sheet).toContainEqual(['Bonus target: pendapatan kotor ≥ 23.000.000', 300000])
+    expect(sheet).toContainEqual(['Bonus target: minimal 20 point', 400000])
+    expect(sheet).toContainEqual(['Bonus target: minimal 25 point', 500000])
+    expect(sheet.some((r) => String(r[0]).includes('Bonus per point'))).toBe(false)
     const h = sheet.findIndex((r) => r[0] === 'No')
     expect(sheet[h]).toEqual(INCENTIVE_EXPORT_HEADER)
     expect(INCENTIVE_EXPORT_HEADER).toEqual([
       'No', 'Nama Driver', 'Kode Kendaraan', 'Transaksi', 'Pendapatan Kotor', 'Pendapatan Bersih',
-      'Point', 'Bonus Point', 'Bonus Target', 'Total Bonus'
+      'Point', 'Bonus Target'
     ])
-    expect(sheet[h + 1]).toEqual([1, 'AHMAD YANI', 'PK-01', 80, 24000000, 9600000, 60, 300000, 300000, 600000])
-    expect(sheet[sheet.length - 1]).toEqual(['TOTAL', '1 driver', '', 80, 24000000, 9600000, 60, 300000, 300000, 600000])
+    expect(sheet[h + 1]).toEqual([1, 'AHMAD YANI', 'PK-01', 80, 24000000, 9600000, 26, 500000])
+    expect(sheet[sheet.length - 1]).toEqual(['TOTAL', '1 driver', '', 80, 24000000, 9600000, 26, 500000])
   })
 })
