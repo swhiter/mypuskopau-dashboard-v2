@@ -3,6 +3,7 @@ import {
   bankSheetsFor,
   journalReady,
   journalUnitDiffs,
+  ledgerCodesFor,
   monthLabel,
   monthOptions,
   unitTitle
@@ -21,6 +22,12 @@ describe('accounting report helpers', () => {
     expect(unitTitle('INVESTOR')).toBe('Avanza Investor')
     expect(unitTitle('OPERASIONAL')).toBe('Operasional')
     expect(unitTitle('')).toBe('Gabungan Semua Unit')
+  })
+
+  it('lists every account with a balance in the ledger export, also without mutations this month', () => {
+    const row = (code: string, opening: number, debit = 0, credit = 0) => ({ code, opening, debit, credit, closing: opening + debit - credit })
+    const rows = [row('6-109', 0, 100), row('1-502', 5000), row('2-401', -5000), row('1-302', 0), row('1-111', 0)]
+    expect(ledgerCodesFor(rows, 'PUSKOPAU')).toEqual(['1-111', '1-502', '2-401', '6-109'])
   })
 
   it('picks the bank sheet of the unit', () => {

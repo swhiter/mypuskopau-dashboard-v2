@@ -216,7 +216,7 @@ import { handleErrorResponse } from '@/utils/common'
 import { formatRupiah, formatWorkDate } from '@/utils/payroll-format'
 import { todayWib } from '@/utils/cash-labels'
 import type { BusinessUnit } from '@/utils/accounting'
-import { SIGNERS_KEY, bankSheetsFor, monthLabel, monthOptions, unitTitle, type Signers } from '@/utils/accounting-report'
+import { SIGNERS_KEY, ledgerCodesFor, monthLabel, monthOptions, unitTitle, type Signers } from '@/utils/accounting-report'
 import accountingService, { type FinancialReport, type Ledger } from '@/services/accounting/accounting.api'
 
 const TABS = [
@@ -283,12 +283,8 @@ const download = async (): Promise<void> => {
   try {
     const current = report.value
     const params = { from: current.from, to: current.to, unit: filters.value.unit }
-    const codes = new Set(current.trialBalance.rows.filter((row) => row.debit || row.credit).map((row) => row.code))
-    for (const bank of bankSheetsFor(filters.value.unit)) {
-      if (current.trialBalance.rows.some((row) => row.code === bank.code)) codes.add(bank.code)
-    }
     const ledgers: Ledger[] = []
-    for (const code of [...codes].sort()) {
+    for (const code of ledgerCodesFor(current.trialBalance.rows, filters.value.unit)) {
       ledgers.push((await accountingService.getLedger({ ...params, account: code })).data)
     }
     const journals = (await accountingService.getJournals({ ...params, withLines: '1' })).data

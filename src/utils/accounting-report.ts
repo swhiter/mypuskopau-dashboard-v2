@@ -50,6 +50,18 @@ export const BANK_SHEETS: { code: string; title: string; unit: BusinessUnit }[] 
 export const bankSheetsFor = (unit: BusinessUnit | null | '') =>
   BANK_SHEETS.filter((bank) => !unit || bank.unit === unit)
 
+/** Akun yang masuk Buku Besar ekspor: semua yang bersaldo atau bermutasi, plus rekening bank unit. */
+export const ledgerCodesFor = (
+  rows: { code: string; opening: number; debit: number; credit: number; closing: number }[],
+  unit: BusinessUnit | null | ''
+): string[] => {
+  const banks = bankSheetsFor(unit).map((bank) => bank.code)
+  return rows
+    .filter((row) => row.opening || row.debit || row.credit || row.closing || banks.includes(row.code))
+    .map((row) => row.code)
+    .sort()
+}
+
 export const JOURNAL_TYPE_LABELS: Record<string, string> = {
   SALDO_AWAL: 'Saldo Awal',
   RIWAYAT: 'Riwayat (Excel)',
