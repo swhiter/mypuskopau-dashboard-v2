@@ -267,6 +267,7 @@
     "debtCashPayment": "Catat Pelunasan Tunai",
     "cashClassify": "Akun Pemasukan/Pengeluaran",
     "chartOfAccounts": "Daftar Akun",
+    "monthlySchedule": "Potongan Bulanan",
     "editAccount": "Ubah Akun",
     "addAccount": "Tambah Akun",
     "trialBalance": "Neraca Saldo",
@@ -416,7 +417,8 @@
     "ledgerSourceOrder": "Order lunas (harian)",
     "ledgerSourcePayroll": "Penggajian (harian)",
     "save": "Simpan",
-    "ledgerSourceJournal": "Jurnal J-{id}"
+    "ledgerSourceJournal": "Jurnal J-{id}",
+    "ledgerSourceSchedule": "Potongan bulanan #{id}"
   },
   "alert": {
     "cashVoided": "Catatan kas dibatalkan",

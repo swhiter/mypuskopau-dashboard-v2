@@ -210,6 +210,7 @@
     "debtCashPayment": "Record Cash Repayment",
     "cashClassify": "Income/Expense Account",
     "chartOfAccounts": "Chart of Accounts",
+    "monthlySchedule": "Monthly Deductions",
     "editAccount": "Edit Account",
     "addAccount": "Add Account",
     "trialBalance": "Trial Balance",
@@ -351,7 +352,8 @@
     "ledgerSourceOrder": "Paid orders (daily)",
     "ledgerSourcePayroll": "Payroll (daily)",
     "save": "Save",
-    "ledgerSourceJournal": "Journal J-{id}"
+    "ledgerSourceJournal": "Journal J-{id}",
+    "ledgerSourceSchedule": "Monthly deduction #{id}"
   },
   "alert": {
     "cashVoided": "Cash entry voided",

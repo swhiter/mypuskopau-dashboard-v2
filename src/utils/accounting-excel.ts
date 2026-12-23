@@ -300,7 +300,7 @@ function journalSheet(wb: ExcelJS.Workbook, input: ReportWorkbookInput, period: 
   }
   if (!active.length) w.line(['', '', '', 'Tidak ada jurnal manual pada periode ini'])
   w.line(['', '', '', 'JUMLAH', null, Math.round(debit * 100) / 100, Math.round(credit * 100) / 100], { bold: true, border: true })
-  w.line(['', '', '', 'Jurnal otomatis (order, kas, penggajian, hutang driver) tercantum di Buku Besar.'])
+  w.line(['', '', '', 'Jurnal otomatis (order, kas, penggajian, hutang driver, potongan bulanan) tercantum di Buku Besar.'])
 }
 
 function ledgerSheet(wb: ExcelJS.Workbook, input: ReportWorkbookInput, period: string) {

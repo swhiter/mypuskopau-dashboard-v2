@@ -97,6 +97,7 @@ const sourceLabel = (row: LedgerRow): string => {
   if (row.source === 'CASH') return t('label.ledgerSourceCash', { id: row.source_id })
   if (row.source === 'DEBT') return t('label.ledgerSourceDebt', { id: row.source_id })
   if (row.source === 'JOURNAL') return t('label.ledgerSourceJournal', { id: row.source_id })
+  if (row.source === 'SCHEDULE') return t('label.ledgerSourceSchedule', { id: row.source_id })
   return row.source === 'ORDER' ? t('label.ledgerSourceOrder') : t('label.ledgerSourcePayroll')
 }
 

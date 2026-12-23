@@ -1,5 +1,6 @@
 import type { GeneralResponse } from '@/types/Main'
 import type { BusinessUnit, CoaAccount, CoaType } from '@/utils/accounting'
+import type { ScheduleForm, ScheduleKind } from '@/utils/amortization'
 import httpClient from '../httpClient'
 
 export interface TrialBalanceRow {
@@ -23,7 +24,7 @@ export interface TrialBalance {
 
 export interface LedgerRow {
   entry_date: string
-  source: 'ORDER' | 'PAYROLL' | 'DEBT' | 'CASH' | 'JOURNAL'
+  source: 'ORDER' | 'PAYROLL' | 'DEBT' | 'CASH' | 'JOURNAL' | 'SCHEDULE'
   source_id: number | null
   memo: string | null
   debit: number
@@ -143,6 +144,28 @@ export interface FinancialReport {
   bankCheck: { code: string; account: string; ledger: number; cash: number; difference: number }[]
 }
 
+export interface AmortizationSchedule {
+  id: number
+  name: string
+  kind: ScheduleKind
+  unit: BusinessUnit
+  expenseAccount: string
+  creditAccount: string
+  creditName: string | null
+  total: number
+  monthly: number
+  startMonth: string
+  endMonth: string | null
+  status: 'ACTIVE' | 'VOID'
+  voidReason: string | null
+  posted: number
+  remaining: number
+  lastMonth: string | null
+  months: number
+  balance: number
+  shortBalance: boolean
+}
+
 class AccountingService {
   async getAccounts(): Promise<GeneralResponse<CoaAccount[]>> {
     return await httpClient.get<GeneralResponse<CoaAccount[]>>('/accounting/accounts')
@@ -188,6 +211,22 @@ class AccountingService {
 
   async getReports(params: { month: string; unit?: BusinessUnit | '' }): Promise<GeneralResponse<FinancialReport>> {
     return await httpClient.get<GeneralResponse<FinancialReport>>('/accounting/reports', { params })
+  }
+
+  async getSchedules(): Promise<GeneralResponse<AmortizationSchedule[]>> {
+    return await httpClient.get<GeneralResponse<AmortizationSchedule[]>>('/accounting/schedules')
+  }
+
+  async createSchedule(data: ScheduleForm): Promise<GeneralResponse<{ id: number }>> {
+    return await httpClient.post<GeneralResponse<{ id: number }>>('/accounting/schedules', data)
+  }
+
+  async endSchedule(id: number, endMonth: string): Promise<GeneralResponse<unknown>> {
+    return await httpClient.post<GeneralResponse<unknown>>(`/accounting/schedules/${id}/end`, { endMonth })
+  }
+
+  async voidSchedule(id: number, reason: string): Promise<GeneralResponse<unknown>> {
+    return await httpClient.post<GeneralResponse<unknown>>(`/accounting/schedules/${id}/void`, { reason })
   }
 
   async getUnclassified(): Promise<GeneralResponse<UnclassifiedMovement[]>> {

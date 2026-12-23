@@ -203,6 +203,13 @@ const router = createRouter({
             requiresAuth: true
           }
         }, {
+          path: '/accounting/schedules',
+          name: 'accountingSchedules',
+          component: () => import('@/views/main/AccountingScheduleView.vue'),
+          meta: {
+            requiresAuth: true
+          }
+        }, {
           path: '/accounting/ledger',
           name: 'accountingLedger',
           component: () => import('@/views/main/AccountingLedgerView.vue'),
